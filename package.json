@@ -1,0 +1,36 @@
+{
+  "name": "tile-flips",
+  "private": true,
+  "version": "0.2.0",
+  "description": "Solari-board-style tile flip transitions for images and video, exported as 4K MP4 straight from the browser.",
+  "license": "MIT",
+  "author": "23d",
+  "homepage": "https://23d.github.io/tile-flips/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/23d/tile-flips.git"
+  },
+  "bugs": {
+    "url": "https://github.com/23d/tile-flips/issues"
+  },
+  "keywords": ["three.js", "webgl", "webcodecs", "split-flap", "solari", "transition", "video", "projection-mapping"],
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "mediabunny": "^1.66.8",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  }
+}

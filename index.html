@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tile Flips: split-flap transitions in the browser</title>
+  <meta name="description" content="Sequence images and video on a timeline and flip between them with a grid of 3D tiles. Exports 4K MP4 with a click track, right in the browser." />
+  <meta name="theme-color" content="#101014" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar">
+      <h1>Tile Flips</h1>
+
+      <section class="panel">
+        <h2>Project</h2>
+        <div class="btn-row">
+          <button id="save-template" class="btn">Save template</button>
+          <button id="load-template" class="btn">Load template</button>
+        </div>
+        <div class="hint">A template holds format, look, sound and encoder settings — no media or cues.</div>
+        <div class="row">
+          <label>Resolution</label>
+          <select id="resolution">
+            <optgroup label="16:9">
+              <option value="3840x2160" selected>3840 × 2160 (4K)</option>
+              <option value="1920x1080">1920 × 1080</option>
+              <option value="1280x720">1280 × 720</option>
+            </optgroup>
+            <optgroup label="1:1">
+              <option value="4096x4096">4096 × 4096</option>
+              <option value="2048x2048">2048 × 2048</option>
+              <option value="1024x1024">1024 × 1024</option>
+            </optgroup>
+            <optgroup label="4:5">
+              <option value="2160x2700">2160 × 2700</option>
+              <option value="1080x1350">1080 × 1350</option>
+            </optgroup>
+            <optgroup label="9:16">
+              <option value="2160x3840">2160 × 3840 (4K vertical)</option>
+              <option value="1080x1920">1080 × 1920</option>
+            </optgroup>
+            <optgroup label="21:9">
+              <option value="5040x2160">5040 × 2160</option>
+              <option value="2520x1080">2520 × 1080</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="row">
+          <label>Tile width (px)</label>
+          <input id="tile-width" type="number" min="10" max="600" step="10" value="120" />
+        </div>
+        <div class="row">
+          <label>Tile height (px)</label>
+          <input id="tile-height" type="number" min="10" max="600" step="10" value="120" />
+        </div>
+        <div class="row">
+          <label>Tile gap</label>
+          <input id="gap" type="range" min="0" max="0.3" step="0.01" value="0.06" />
+        </div>
+        <div class="row">
+          <label>Background</label>
+          <input id="bg-color" type="color" value="#0a0a0a" />
+        </div>
+        <div class="row">
+          <label>Preview quality</label>
+          <select id="preview-scale">
+            <option value="0.5" selected>Half res (fast)</option>
+            <option value="1">Full res</option>
+            <option value="0.25">Quarter res</option>
+          </select>
+        </div>
+        <div class="btn-row">
+          <button id="save-project" class="btn">Save project</button>
+          <button id="load-project" class="btn">Load project</button>
+        </div>
+        <input id="project-file-input" type="file" accept=".json,application/json" hidden />
+        <div id="project-status" class="status"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Look</h2>
+        <div class="row">
+          <label>Light angle</label>
+          <input id="light-azimuth" type="range" min="0" max="360" step="5" value="35" />
+        </div>
+        <div class="row">
+          <label>Light height</label>
+          <input id="light-elevation" type="range" min="10" max="90" step="5" value="55" />
+        </div>
+        <div class="row">
+          <label>Gloss</label>
+          <input id="gloss" type="range" min="0" max="1" step="0.05" value="0.35" />
+        </div>
+        <div class="row">
+          <label>Bevel</label>
+          <input id="bevel" type="range" min="0" max="1" step="0.05" value="0.35" />
+        </div>
+        <div class="row">
+          <label>Bounce</label>
+          <input id="bounce" type="range" min="0" max="1" step="0.05" value="0.35" />
+        </div>
+        <div class="row">
+          <label>Jitter</label>
+          <input id="jitter" type="range" min="0" max="1" step="0.05" value="0.4" />
+        </div>
+        <div class="row">
+          <label>Thickness (px)</label>
+          <input id="thickness" type="number" min="0" max="60" step="1" value="6" />
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Media</h2>
+        <div class="btn-row">
+          <button id="add-media" class="btn">+ Add images / videos</button>
+          <button id="load-demo" class="btn subtle">Load demo</button>
+        </div>
+        <input id="file-input" type="file" accept="image/*,video/*" multiple hidden />
+        <div id="media-list"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Selected cue</h2>
+        <div id="cue-inspector"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Sound</h2>
+        <div class="row">
+          <label>Enabled</label>
+          <input id="sound-enabled" type="checkbox" checked />
+        </div>
+        <div id="sound-list"></div>
+        <div class="btn-row">
+          <button id="sound-upload" class="btn">+ Add wav/mp3</button>
+          <button id="sound-test" class="btn subtle">Test</button>
+        </div>
+        <input id="sound-file-input" type="file" accept="audio/*" multiple hidden />
+        <div class="row">
+          <label>Volume</label>
+          <input id="sound-volume" type="range" min="0" max="1" step="0.05" value="0.8" />
+        </div>
+        <div class="row">
+          <label>Density</label>
+          <input id="sound-density" type="range" min="0" max="1" step="0.05" value="0.6" />
+        </div>
+        <div class="row">
+          <label>Pitch variation</label>
+          <input id="sound-pitch" type="range" min="0" max="1" step="0.05" value="0.5" />
+        </div>
+        <div class="row">
+          <label>Timing shift <span id="sound-offset-label">0</span> ms</label>
+          <input id="sound-offset" type="range" min="-250" max="250" step="5" value="0" />
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Export</h2>
+        <div class="row">
+          <label>Frame rate</label>
+          <select id="export-fps">
+            <option value="24">24 fps</option>
+            <option value="30" selected>30 fps</option>
+            <option value="60">60 fps</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>Bitrate (Mbps)</label>
+          <input id="export-bitrate" type="number" min="4" max="120" step="1" value="45" />
+        </div>
+        <div class="row">
+          <label>End hold (s)</label>
+          <input id="end-hold" type="number" min="0" max="60" step="0.5" value="2" />
+        </div>
+        <div class="row">
+          <label>Filename</label>
+          <input id="export-name" type="text" value="tile-flips.mp4" />
+        </div>
+        <div class="btn-row">
+          <button id="export-btn" class="btn primary">Export MP4</button>
+          <button id="export-cancel" class="btn subtle" hidden>Cancel</button>
+        </div>
+        <div id="export-status" class="status"></div>
+        <progress id="export-progress" max="1" value="0" hidden></progress>
+      </section>
+    </aside>
+
+    <main id="stage">
+      <div id="canvas-wrap">
+        <canvas id="view"></canvas>
+      </div>
+      <div id="timeline">
+        <div id="tl-bar">
+          <button id="add-cue" class="btn">+ Add cue</button>
+          <label class="check" title="Editing a cue's time or duration shifts all later cues with it">
+            <input id="ripple" type="checkbox" checked /> Ripple edits
+          </label>
+          <span class="spacer"></span>
+          <button id="tl-zoom-out" class="btn subtle" title="Zoom out">−</button>
+          <button id="tl-zoom-in" class="btn subtle" title="Zoom in">+</button>
+        </div>
+        <div id="tl-scroll">
+          <div id="tl-content">
+            <div id="tl-ruler"></div>
+            <div id="tl-track"></div>
+            <div id="tl-playhead"></div>
+          </div>
+        </div>
+      </div>
+      <div id="transport">
+        <button id="play-btn" class="btn">▶</button>
+        <input id="scrub" type="range" min="0" max="10" step="0.01" value="0" />
+        <span id="time-label">0.00 / 0.00</span>
+        <label class="check"><input id="loop" type="checkbox" checked /> Loop</label>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>
